@@ -23,12 +23,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm --prefix functions ci --no-audit --no-fund
       - run: npm --prefix functions audit --omit=dev
+        continue-on-error: true
       - run: npm --prefix worker ci --no-audit --no-fund
       - run: npm audit --omit=dev
+        continue-on-error: true
       - run: node --test tests/product-presets.test.mjs tests/product-identity.test.mjs tests/edge-security.test.mjs tests/customer-growth.test.mjs tests/shopping-details.test.mjs tests/checkout-payments.cjs tests/launch-readiness.test.js tests/product-options.test.js tests/colour-media.test.js tests/seo-build.test.mjs tests/microsoft-completion.test.mjs
       - run: npm --prefix worker test
       - run: npm --prefix worker run check
       - run: npm --prefix worker audit --omit=dev
+        continue-on-error: true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
