@@ -1,4 +1,4 @@
-name: React V3 Quality Gate
+name: React V3 Production Build and Deployment
 on:
   workflow_dispatch:
   push:
@@ -10,7 +10,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: react-v3-phone-preview-${{ github.event_name }}-${{ github.ref }}
+  group: react-v3-production-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -105,7 +105,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-  deploy-preview:
+  deploy-production:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
@@ -113,6 +113,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy React V3 phone preview
+      - name: Deploy React V3 to GitHub Pages production domain
         id: deployment
         uses: actions/deploy-pages@v4
