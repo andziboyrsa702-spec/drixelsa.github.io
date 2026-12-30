@@ -9,25 +9,18 @@ export default function useAuth(){
     let active=true;
     const apply=value=>{if(active)setUser(value)};
 
-    const unsubscribe=onAuthStateChanged(
-      auth,
-      apply,
-      ()=>apply(null),
-    );
-
-    const fallback=()=>{
-      if(!active)return;
-      setUser(current=>current===undefined?(auth.currentUser||null):current);
-    };
-
-    const timeout=setTimeout(fallback,8000);
+    // Firebase emits the persisted session once its local auth state is ready.
+    // authStateReady provides the same readiness signal without an arbitrary
+    // timeout that could briefly treat a returning customer as signed out.
+    const unsubscribe=onAuthStateChanged(auth,apply,()=>apply(null));
     if(typeof auth.authStateReady==='function'){
-      auth.authStateReady().then(fallback).catch(()=>{});
+      auth.authStateReady().then(()=>{
+        if(active)setUser(auth.currentUser||null);
+      }).catch(()=>{});
     }
 
     return()=>{
       active=false;
-      clearTimeout(timeout);
       unsubscribe();
     };
   },[]);
